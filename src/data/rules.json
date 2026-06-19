@@ -1,0 +1,18 @@
+{
+  "defaultActionCosts": {
+    "move": 1,
+    "investigate": 1,
+    "poison": 2,
+    "useItem": 1,
+    "defend": 1,
+    "custom": 1
+  },
+  "priorityWeight": {
+    "costMultiplier": 1000,
+    "agilityMultiplier": 10,
+    "orderMultiplier": 1
+  },
+  "maxDoses": 10,
+  "poisonApCost": 2,
+  "conflictAlertThreshold": 2
+}
