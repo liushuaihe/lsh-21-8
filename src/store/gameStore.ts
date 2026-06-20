@@ -42,7 +42,7 @@ interface GameStore {
   removeItem: (playerId: string, itemId: string) => void
 
   startNewTurn: () => void
-  submitCommand: (cmd: Omit<ActionCommand, 'id' | 'priority'>) => void
+  submitCommand: (cmd: Omit<ActionCommand, 'id' | 'priority'>) => boolean
   removeCommand: (cmdId: string) => void
   reorderCommand: (cmdId: string, newPriority: number) => void
   resolveConflicts: () => ActionCommand[]
@@ -183,15 +183,18 @@ export const useGameStore = create<GameStore>()(
       },
 
       submitCommand: (cmd) => {
-        set((state) => {
-          if (state.currentPhase !== 'action' && state.currentPhase !== 'conflict') return
-          const player = state.players.find((p) => p.id === cmd.playerId)
-          if (!player || !player.isAlive) return
-          if (player.actionPoints < cmd.cost) return
+        const preState = get()
+        if (preState.currentPhase !== 'action' && preState.currentPhase !== 'conflict') return false
+        const player = preState.players.find((p) => p.id === cmd.playerId)
+        if (!player || !player.isAlive) return false
+        if (player.actionPoints < cmd.cost) return false
 
-          player.actionPoints -= cmd.cost
+        set((state) => {
+          const p = state.players.find((pl) => pl.id === cmd.playerId)
+          if (!p) return
+          p.actionPoints -= cmd.cost
           const { costMultiplier, agilityMultiplier, orderMultiplier } = state.rules.priorityWeight
-          const priority = cmd.cost * costMultiplier + player.agility * agilityMultiplier + state.commands.length * orderMultiplier
+          const priority = cmd.cost * costMultiplier + p.agility * agilityMultiplier + state.commands.length * orderMultiplier
           state.commands.push({
             ...cmd,
             id: genId(),
@@ -205,6 +208,7 @@ export const useGameStore = create<GameStore>()(
             timestamp: Date.now(),
           })
         })
+        return true
       },
 
       removeCommand: (cmdId) => {
@@ -251,7 +255,7 @@ export const useGameStore = create<GameStore>()(
             }
           }
           for (const [target, cmds] of targetMap) {
-            if (cmds.length > 1) {
+            if (cmds.length >= state.rules.conflictAlertThreshold) {
               conflicts.push(`目标 ${target} 有 ${cmds.length} 条指令冲突，按优先级排序执行`)
             }
           }

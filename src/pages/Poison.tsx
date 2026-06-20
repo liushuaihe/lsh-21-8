@@ -37,6 +37,23 @@ export default function Poison() {
 
     const triggerDelay = selectedPoison.triggerDelay
 
+    const submitted = submitCommand({
+      playerId: attacker.id,
+      playerName: attacker.name,
+      type: 'poison',
+      cost: rules.poisonApCost,
+      target: target.id,
+      targetName: target.name,
+      params: { poisonType: selectedPoison.id, doses },
+      submittedAt: Date.now(),
+      description: `${attacker.name}对${target.name}投毒[${selectedPoison.name}×${doses}]`,
+    })
+
+    if (!submitted) {
+      setMessage(`⚠️ ${attacker.name} 行动点不足（需要${rules.poisonApCost}AP，当前${attacker.actionPoints}AP）`)
+      return
+    }
+
     addPoisonRecord({
       attackerId: attacker.id,
       attackerName: attacker.name,
@@ -47,18 +64,6 @@ export default function Poison() {
       injectedAt: currentTurn,
       triggerTurn: currentTurn + triggerDelay,
       isSettled: false,
-    })
-
-    submitCommand({
-      playerId: attacker.id,
-      playerName: attacker.name,
-      type: 'poison',
-      cost: rules.poisonApCost,
-      target: target.id,
-      targetName: target.name,
-      params: { poisonType: selectedPoison.id, doses },
-      submittedAt: Date.now(),
-      description: `${attacker.name}对${target.name}投毒[${selectedPoison.name}×${doses}]`,
     })
 
     setMessage(`✅ ${attacker.name} 对 ${target.name} 投毒 [${selectedPoison.name}×${doses}]`)

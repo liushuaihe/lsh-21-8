@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useGameStore } from '@/store/gameStore'
 import { COMMAND_TYPE_INFO, CommandType } from '@/types/game'
 import { Swords, ArrowUp, ArrowDown, Trash2, Play, CheckCircle, AlertTriangle, Settings, ChevronDown, ChevronUp, RotateCcw } from 'lucide-react'
@@ -39,6 +39,14 @@ export default function TurnControl() {
   const [poisonType, setPoisonType] = useState(poisonDefinitions[0]?.id ?? '')
   const [doses, setDoses] = useState(1)
   const [rulesPanelOpen, setRulesPanelOpen] = useState(false)
+
+  useEffect(() => {
+    if (cmdType === 'poison') {
+      setCost(rules.poisonApCost)
+    } else {
+      setCost(rules.defaultActionCosts[cmdType])
+    }
+  }, [cmdType, rules.poisonApCost, rules.defaultActionCosts])
 
   const handleTypeChange = (type: CommandType) => {
     setCmdType(type)
